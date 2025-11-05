@@ -1,96 +1,169 @@
 #!/usr/bin/python3
-"""This is a simple quiz script that tests user
-knowledge of programming and math operations.
+"""
+This is a quiz program that tests knowledge of programming and math skills.
 It consists of multiple randomly generated questions
-that user will answer to and receive a score based
-on how well they did.
+that user will answer to and receive a score based on how well they did.
 """
 __author__ = "Aleksander Zajac"
 
-from random import randint
+import random
+import operator
 
 
-def main() -> None:
-    name: str = input("Enter your name: ")
+QUESTION_COUNT = 6
+RETRY_COUNT = 1
 
-    # Concatenating strings to create personalized greeting
-    greeting: str = "Hello " + name
 
-    print(
-        "\n",
-        greeting,
-        "\tWelcome to programming quiz.",
-        "\tYou will answer 6 questions.\n",
-        sep="\n",
-    )
-    input("Press enter to start...")
+###################### QUESTION GENERATION ######################
 
-    score: int = 0
-    user_answer: str = ""
 
-    # Question 1
-    base: int = randint(2, 5)
-    exponent: int = randint(1, 3)
-    print("1. What is result of this operation?", end="\n\t")
+def generate_equation_question():
+    """Generate a question based on math operations."""
+    operations = [
+        ("+", operator.add),
+        ("-", operator.sub),
+        ("*", operator.mul),
+        ("/", operator.truediv),
+        ("%", operator.mod),
+        ("//", operator.floordiv),
+    ]
 
-    user_answer = input(f"{base} ** {exponent} = ")
-    if int(float(user_answer)) == base**exponent:
-        score += 1
+    op_symbol, op_func = random.choice(operations)
+    a, b = random.randint(1, 10), random.randint(1, 10)
 
-    # Question 2
-    factor: int = randint(2, 5)
-    product: int = factor * randint(2, 5)
-    print(f"2. If {factor} * x = {product}, what is x?", end="\n\t")
+    question = f"{a} {op_symbol} {b} = ?"
+    answer = round(float(op_func(a, b)), 2)
+    return question, answer, "equation"
 
-    user_answer = input("x = ")
-    if factor * int(float(user_answer)) == product:
-        score += 1
 
-    # Question 3
-    divisor: int = randint(2, 5)
-    quotient: int = randint(2, 5) * divisor
-    print(f"3. If x / {divisor} = {quotient}, what is x?", end="\n\t")
+def generate_comparision_question():
+    """Generate a question based on comparsion operations."""
+    operations = [
+        (">", operator.gt),
+        ("<", operator.lt),
+        ("==", operator.eq),
+        ("!=", operator.ne),
+        (">=", operator.ge),
+        ("<=", operator.le),
+    ]
 
-    user_answer = input("x = ")
-    if int(float(user_answer)) / divisor == quotient:
-        score += 1
+    op_symbol, op_func = random.choice(operations)
+    a, b = random.randint(1, 10), random.randint(1, 10)
 
-    # Question 4
-    dividend: int = randint(2, 12)
-    divisor: int = randint(2, 12)
-    print("4. What is the result of this operation?", end="\n\t")
+    question = f"Is {a} {op_symbol} {b}?\n1) True\t2) False"
+    answer = 1.0 if op_func(a, b) else 2.0
+    return question, answer, "comparision"
 
-    user_answer = input(f"{dividend} % {divisor} = ")
-    if int(float(user_answer)) == dividend % divisor:
-        score += 1
 
-    # Question 5
-    number_1: int = randint(2, 12)
-    number_2: int = randint(2, 12)
-    number_3: int = randint(2, 8)
-    number_4: int = randint(2, 8)
-    print("5. Solve:", end="\n\t")
+def generate_boolean_question():
+    """Generate a question based on boolean expressions."""
+    operations = [
+        ("and", lambda a, b: a and b),
+        ("or", lambda a, b: a or b),
+        ("xor", lambda a, b: a ^ b),
+    ]
 
-    prompt: str = f"{number_1} + {number_2} - {number_3} // {number_4} = "
-    user_answer = input(prompt)
-    if int(float(user_answer)) == number_1 + number_2 - number_3 // number_4:
-        score += 1
+    op_symbol, op_func = random.choice(operations)
+    a, b = random.randint(0, 1), random.randint(0, 1)
 
-    # Question 6
-    strings: tuple[str] = ("Hello", "Hey", "World", "Foo", "Bar")
-    selection: int = randint(0, len(strings) - 1)
-    factor: int = randint(2, 4)
+    question = f"Evaluate boolean expression: {a} {op_symbol} {b} = ?\n1) 0\t2) 1"
+    answer = 1.0 if not op_func(a, b) else 2.0
+    return question, answer, "boolean"
 
-    prompt: str = f'"print("{strings[selection]}"*{factor})": '
-    print(f"6. What will be the output?", end="\n\t")
 
-    user_answer = input(prompt)
-    # Concatenate random string from tuple random amount of times
-    if user_answer == strings[selection] * factor:
-        score += 1
+def generate_loop_question():
+    """Generate a question based on python for loops."""
+    start, stop, step = random.randint(0, 3), random.randint(5, 15), random.randint(1, 4)
+    question = f"How many numbers are printed by: \nfor i in range({start}, {stop}, {step}): \n    print(i)"
+    answer = float(len(range(start, stop, step)))
+    return question, answer, "loop"
 
-    # Respond to the user depending on score they got
-    responses: tuple[str] = (
+
+def generate_question():
+    """Generate a question of random type"""
+    question_type = random.choice(["equation", "comparision", "boolean", "loop"])
+
+    if question_type == "equation":
+        return generate_equation_question()
+    elif question_type == "comparision":
+        return generate_comparision_question()
+    elif question_type == "boolean":
+        return generate_boolean_question()
+    elif question_type == "loop":
+        return generate_loop_question()
+
+
+#################################################################
+
+
+######################## USER EVALUATION ########################
+
+
+def get_input(prompt: str):
+    """Clean the user input.
+    Args:
+        prompt (str): Prompt string.
+    Returns:
+        str: Stripped user input string.
+    """
+    return input(prompt).strip()
+
+
+def format_answer(question_type: str, answer: float):
+    """For formatting the answer correctly depending on question type.
+    Args:
+        question_type (str): Type of the question.
+        answer (float): Answer to the question.
+
+    Returns:
+        str: Formated answer string.
+    """
+    if question_type == "equation" or question_type == "loop":
+        return f"{answer:.2f}".rstrip("0").rstrip(".")
+    elif question_type == "comparision":
+        int_answer = int(answer)
+        if int_answer == 1:
+            return "True"
+        elif int_answer == 2:
+            return "False"
+    elif question_type == "boolean":
+        int_answer = int(answer)
+        if int_answer == 1:
+            return "0"
+        elif int_answer == 2:
+            return "1"
+
+    return f"{answer}"
+
+
+def ask_question(question: str, correct_answer: float, retries: int = 2):
+    """Ask a question.
+    Args:
+        question (str): Question text.
+        correct_answer (float): Correct answer to the question.
+        retries (int): The amount of retries user has to to input correct answer.
+    Returns:
+        bool: True if user answer matched the correct answer.
+    """
+    while retries >= 0:
+        user_input = get_input(question + "\n")
+        try:
+            user_answer = float(user_input)
+        except:
+            print("Invalid input. Please enter a number (1 or 2 if applicable).\n")
+            continue
+
+        if abs(correct_answer - user_answer) < 1e-6:
+            return True
+        elif retries > 0:
+            print(f"Incorrect. You have {retries} {'try' if retries == 1 else 'tries'} left.\n")
+        retries -= 1
+
+    return False
+
+
+def get_score_based_response(score: int, total: int):
+    responses = (
         "Better luck next time ;)",
         "You can do better than that",
         "Could've been worse",
@@ -99,7 +172,26 @@ def main() -> None:
         "Great job!",
         "You're a natural!",
     )
-    print("\nYour score is", score, "/ 6.", responses[score])
+    index = min(int((score / total) * len(responses)), len(responses) - 1)
+    return responses[index]
+
+
+#################################################################
+
+
+def main():
+    score = 0
+    for i in range(QUESTION_COUNT):
+        print(f"Question {i + 1}")
+        question, answer, q_type = generate_question()
+        if ask_question(question=question, correct_answer=answer, retries=RETRY_COUNT):
+            print("Correct!\n")
+            score += 1
+        else:
+            print(f"Wrong! The correct answer was {format_answer(q_type, answer)}\n")
+
+    response = get_score_based_response(score=score, total=QUESTION_COUNT)
+    print(f"Your score is {score} / {QUESTION_COUNT}. {response}")
 
 
 if __name__ == "__main__":
