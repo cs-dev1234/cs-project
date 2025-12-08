@@ -1,8 +1,11 @@
 #!/usr/bin/python3
 """
-This is a quiz program that tests knowledge of programming and math skills.
-It consists of multiple randomly generated questions
-that user will answer to and receive a score based on how well they did.
+Knowledge Quiz
+--------------
+This program generates random quiz questions to test knowledge of
+basic programming and math concepts. It covers arithmetic operations,
+comparisons, boolean logic, and loop behavior. The user answers each
+question and receives a score with feedback at the end.
 """
 __author__ = "Aleksander Zajac"
 
@@ -13,12 +16,19 @@ import operator
 QUESTION_COUNT = 6
 RETRY_COUNT = 1
 
-
-###################### QUESTION GENERATION ######################
+# -------------------- QUESTION GENERATION -------------------- #
 
 
 def generate_equation_question():
-    """Generate a question based on math operations."""
+    """
+    Generate a math equation using random operands and operators.
+
+    Returns:
+        Tuple: A tuple containing following
+            - question (str): The formatted question string.
+            - answer (float): Correct numerical answer.
+            - type (str): The question type identifier ("equation").
+    """
     operations = [
         ("+", operator.add),
         ("-", operator.sub),
@@ -36,8 +46,16 @@ def generate_equation_question():
     return question, answer, "equation"
 
 
-def generate_comparision_question():
-    """Generate a question based on comparsion operations."""
+def generate_comparison_question():
+    """
+    Generate a random comparison question using relational operators.
+
+    Returns:
+        Tuple: A tuple containing following
+            - question (str): The formatted question string.
+            - answer (float): 1.0 for True, 2.0 for False.
+            - type (str): The question type identifier ("comparison").
+    """
     operations = [
         (">", operator.gt),
         ("<", operator.lt),
@@ -56,64 +74,105 @@ def generate_comparision_question():
 
 
 def generate_boolean_question():
-    """Generate a question based on boolean expressions."""
+    """
+    Generate a random boolean logic question using AND, OR, XOR.
+
+    Returns:
+        Tuple: A tuple containing following
+            - question (str): The formatted question string.
+            - answer (float): 1.0 for 0 (False), 2.0 for 1 (True).
+            - type (str): The question type identifier ("boolean").
+    """
     operations = [
         ("and", lambda a, b: a and b),
         ("or", lambda a, b: a or b),
-        ("xor", lambda a, b: a ^ b),
+        ("xor", operator.xor),
     ]
 
     op_symbol, op_func = random.choice(operations)
     a, b = random.randint(0, 1), random.randint(0, 1)
 
-    question = f"Evaluate boolean expression: {a} {op_symbol} {b} = ?\n1) 0\t2) 1"
-    answer = 1.0 if not op_func(a, b) else 2.0
+    question = (
+        f"Evaluate boolean expression: {a} {op_symbol} {b} = ?\n1) 0\t2) 1"
+    )
+    answer = 1.0 if op_func(a, b) == 0 else 2.0
     return question, answer, "boolean"
 
 
 def generate_loop_question():
-    """Generate a question based on python for loops."""
-    start, stop, step = random.randint(0, 3), random.randint(5, 15), random.randint(1, 4)
-    question = f"How many numbers are printed by: \nfor i in range({start}, {stop}, {step}): \n    print(i)"
+    """
+    Generate a question about Python for loop.
+
+    Returns:
+        Tuple: A tuple containing following
+            - question (str): The formatted question string.
+            - answer (float): Number of iterations.
+            - type (str): The question type identifier ("boolean").
+    """
+    start, stop, step = (
+        random.randint(0, 3),
+        random.randint(5, 15),
+        random.randint(1, 4),
+    )
+    question = (
+        "How many numbers are printed by following expression?"
+        + f"\nfor i in range({start}, {stop}, {step}):"
+        + "\n    print(i)"
+    )
     answer = float(len(range(start, stop, step)))
     return question, answer, "loop"
 
 
 def generate_question():
-    """Generate a question of random type"""
-    question_type = random.choice(["equation", "comparision", "boolean", "loop"])
+    """
+    Randomly select and generate question of any type.
+
+    Returns:
+        Tuple: A tuple containing following
+            - question (str): The formatted question string.
+            - answer (float): The correct answer.
+            - type (str): The question type identifier.
+    """
+    question_type = random.choice(
+        ["equation", "comparision", "boolean", "loop"]
+    )
 
     if question_type == "equation":
         return generate_equation_question()
     elif question_type == "comparision":
-        return generate_comparision_question()
+        return generate_comparison_question()
     elif question_type == "boolean":
         return generate_boolean_question()
     elif question_type == "loop":
         return generate_loop_question()
 
 
-#################################################################
+# --------------------------------------------------------------- #
 
 
-######################## USER EVALUATION ########################
+# ----------------------- USER EVALUATION ----------------------- #
 
 
 def get_input(prompt: str):
-    """Clean the user input.
+    """
+    Prompt the user for input and strip whitespace.
+
     Args:
         prompt (str): Prompt string.
+
     Returns:
-        str: Stripped user input string.
+        str: User input with leading and trailing whitespace removed.
     """
     return input(prompt).strip()
 
 
 def format_answer(question_type: str, answer: float):
-    """For formatting the answer correctly depending on question type.
+    """
+    Format the correct answer for display depending on question type.
+
     Args:
         question_type (str): Type of the question.
-        answer (float): Answer to the question.
+        answer (float): Correct answer.
 
     Returns:
         str: Formated answer string.
@@ -137,32 +196,51 @@ def format_answer(question_type: str, answer: float):
 
 
 def ask_question(question: str, correct_answer: float, retries: int = 2):
-    """Ask a question.
+    """
+    Ask the user question and validate their response.
+
     Args:
         question (str): Question text.
-        correct_answer (float): Correct answer to the question.
-        retries (int): The amount of retries user has to to input correct answer.
+        correct_answer (float): Correct answer.
+        retries (int): Number of retries allowed.
+
     Returns:
-        bool: True if user answer matched the correct answer.
+        bool: True if user answered correctly, False otherwise.
     """
     while retries >= 0:
         user_input = get_input(question + "\n")
         try:
             user_answer = float(user_input)
-        except:
-            print("Invalid input. Please enter a number (1 or 2 if applicable).\n")
+        except ValueError:
+            print(
+                "Invalid input. Please enter a number"
+                + " (1 or 2 if applicable).\n"
+            )
             continue
 
         if abs(correct_answer - user_answer) < 1e-6:
             return True
         elif retries > 0:
-            print(f"Incorrect. You have {retries} {'try' if retries == 1 else 'tries'} left.\n")
+            print(
+                f"Incorrect. You have {retries}"
+                + f" {'try' if retries == 1 else 'tries'} left.\n"
+            )
         retries -= 1
 
     return False
 
 
 def get_score_based_response(score: int, total: int):
+    """
+    Generate feedback message based on the user'score.
+
+    Args:
+           score (int): Number of correct answers.
+           total (int): Total number of questions.
+
+    Returns:
+        str: Feedback message.
+    """
     responses = (
         "Better luck next time ;)",
         "You can do better than that",
@@ -176,19 +254,28 @@ def get_score_based_response(score: int, total: int):
     return responses[index]
 
 
-#################################################################
+# --------------------------------------------------------------- #
 
 
 def main():
+    """
+    Main function that is an entry point of the program.
+    Generates questions, evaluates user answers, and displays final score.
+    """
     score = 0
     for i in range(QUESTION_COUNT):
         print(f"Question {i + 1}")
         question, answer, q_type = generate_question()
-        if ask_question(question=question, correct_answer=answer, retries=RETRY_COUNT):
+        if ask_question(
+            question=question, correct_answer=answer, retries=RETRY_COUNT
+        ):
             print("Correct!\n")
             score += 1
         else:
-            print(f"Wrong! The correct answer was {format_answer(q_type, answer)}\n")
+            print(
+                "Wrong! The correct answer was"
+                + f" {format_answer(q_type, answer)}\n"
+            )
 
     response = get_score_based_response(score=score, total=QUESTION_COUNT)
     print(f"Your score is {score} / {QUESTION_COUNT}. {response}")
