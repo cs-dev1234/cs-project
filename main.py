@@ -70,7 +70,7 @@ def generate_comparison_question():
 
     question = f"Is {a} {op_symbol} {b}?\n1) True\t2) False"
     answer = 1.0 if op_func(a, b) else 2.0
-    return question, answer, "comparision"
+    return question, answer, "comparison"
 
 
 def generate_boolean_question():
@@ -107,7 +107,7 @@ def generate_loop_question():
         Tuple: A tuple containing following
             - question (str): The formatted question string.
             - answer (float): Number of iterations.
-            - type (str): The question type identifier ("boolean").
+            - type (str): The question type identifier ("loop").
     """
     start, stop, step = (
         random.randint(0, 3),
@@ -134,12 +134,12 @@ def generate_question():
             - type (str): The question type identifier.
     """
     question_type = random.choice(
-        ["equation", "comparision", "boolean", "loop"]
+        ["equation", "comparison", "boolean", "loop"]
     )
 
     if question_type == "equation":
         return generate_equation_question()
-    elif question_type == "comparision":
+    elif question_type == "comparison":
         return generate_comparison_question()
     elif question_type == "boolean":
         return generate_boolean_question()
@@ -179,7 +179,7 @@ def format_answer(question_type: str, answer: float):
     """
     if question_type == "equation" or question_type == "loop":
         return f"{answer:.2f}".rstrip("0").rstrip(".")
-    elif question_type == "comparision":
+    elif question_type == "comparison":
         int_answer = int(answer)
         if int_answer == 1:
             return "True"
@@ -232,7 +232,7 @@ def ask_question(question: str, correct_answer: float, retries: int = 2):
 
 def get_score_based_response(score: int, total: int):
     """
-    Generate feedback message based on the user'score.
+    Generate feedback message based on the user's score.
 
     Args:
            score (int): Number of correct answers.
